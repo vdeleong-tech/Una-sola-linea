@@ -1,11 +1,11 @@
 # Una sola línea
 
-Acertijo para el navegador: pasa por todos los círculos con una sola línea, sin diagonales, sin cruces y sin saltos. Incluye 25 niveles, 3 retos extra y un generador que crea niveles nuevos con **una única solución**.
+Acertijo para el navegador: pasa por todos los círculos con una sola línea, sin diagonales, sin cruces y sin saltos. Incluye 25 niveles, 3 retos extra y un generador que crea niveles nuevos con **una única solución**. Disponible en español, inglés y portugués.
 
 **▶ [Jugar ahora](https://vdeleong-tech.github.io/Una-sola-linea/)**
 
 <p align="center">
-  <img src="capturas/juego.png" width="420" alt="Nivel difícil a medio resolver, con la línea naranja pasando por 7 de 23 círculos">
+  <img src="capturas/juego.png" width="720" alt="Nivel difícil a medio resolver, con la línea naranja pasando por 7 de 23 círculos">
 </p>
 
 ## Reglas
@@ -18,7 +18,7 @@ Acertijo para el navegador: pasa por todos los círculos con una sola línea, si
 Si te confundes, el juego te lo dice:
 
 <p align="center">
-  <img src="capturas/mula.png" width="420" alt="La palabra ¡MULA! en grande sobre el tablero después de un movimiento inválido">
+  <img src="capturas/mula.png" width="420" alt="Una mula enojada y la palabra ¡MULA! en grande sobre el tablero después de un movimiento inválido">
 </p>
 
 **¡MULA!** sale al intentar un movimiento inválido y al quedarse sin salida. No sale apenas tomas un camino equivocado, porque eso delataría la respuesta.
@@ -32,6 +32,7 @@ Si te confundes, el juego te lo dice:
 | Deshacer un paso | Botón **Deshacer** o tecla Retroceso |
 | Empezar de nuevo | Botón **Reiniciar** |
 | Cambiar de nivel | Botones **‹** y **›**, o la lista de niveles |
+| Cambiar idioma o dificultad | Botón **Menú** |
 
 Al completar un nivel aparece el botón para seguir con el próximo:
 
@@ -39,25 +40,28 @@ Al completar un nivel aparece el botón para seguir con el próximo:
   <img src="capturas/resuelto.png" width="420" alt="Nivel medio resuelto, con los 16 círculos numerados en orden">
 </p>
 
+## Menú
+
+El botón **Menú** cambia el idioma y la dificultad. El juego empieza en el idioma del navegador si es español, inglés o portugués, y recuerda lo que elijas.
+
+<p align="center">
+  <img src="capturas/menu.png" width="720" alt="Menú abierto con los idiomas español, inglés y portugués y las cuatro dificultades">
+</p>
+
 ## Niveles
 
 | Grupo | Niveles | Círculos |
 |---|---|---|
 | Fácil | 1 al 6 | 8 a 13 |
-| Medio | 7 al 12 | 14 a 19 |
-| Difícil | 13 al 19 | 20 a 26 |
-| Experto | 20 al 25 | 27 a 35 |
-| Retos extra | A, B y C | 16, 21 y 29 |
+| Medio | 7 al 12 y reto extra A | 14 a 19 |
+| Difícil | 13 al 19 y reto extra B | 20 a 26 |
+| Experto | 20 al 25 y reto extra C | 27 a 35 |
 
 Todos están abiertos desde el principio. El avance se guarda en el navegador de cada persona.
 
-<p align="center">
-  <img src="capturas/niveles.png" width="420" alt="Lista de niveles por grupo y cuadro para abrir un nivel con su código">
-</p>
-
 ## Generador de niveles
 
-Los botones **Fácil**, **Medio**, **Difícil** y **Experto** crean un nivel nuevo con cada clic.
+El botón **Generar un nivel nuevo** crea un nivel distinto con cada clic, en la dificultad que tengas elegida.
 
 Cada nivel generado tiene un código, como `D-048213`. Quien escriba el mismo código recibe el mismo nivel, así que sirve para retar a alguien. La letra indica la dificultad:
 
@@ -96,6 +100,15 @@ No hay nada que instalar. Descarga el repositorio (**Code → Download ZIP**) y 
 2. En **Source**, elige **Deploy from a branch**.
 3. En **Branch**, elige **main** y **/ (root)**, y presiona **Save**.
 4. Espera unos minutos y abre <https://vdeleong-tech.github.io/Una-sola-linea/>.
+
+## Autoría y versiones
+
+Creado por [vdeleong-tech](https://github.com/vdeleong-tech). El pie de página del juego muestra el autor, la versión, la fecha y un enlace al [historial de cambios](https://github.com/vdeleong-tech/Una-sola-linea/commits/main).
+
+| Versión | Fecha | Cambios |
+|---|---|---|
+| 2.0.0 | 18 de diciembre de 2026 | Menú de idioma y dificultad, tres idiomas, pie de página y diseño nuevo |
+| 1.0.0 | 18 de diciembre de 2026 | Primera versión: 25 niveles, retos extra y generador |
 
 ## Archivos
 

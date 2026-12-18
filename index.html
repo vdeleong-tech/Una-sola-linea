@@ -1,54 +1,79 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reto una sola línea</title>
-<meta name="description" content="Acertijo en español con 25 niveles, de fácil a experto, tres retos extra y un generador de niveles nuevos con solución única y código para compartir: hay que unir todos los círculos con una sola línea, sin diagonales, cruces ni saltos. Se juega con el mouse, el dedo o las flechas del teclado. Tablero verde con línea naranja. También conocido como one line puzzle o camino hamiltoniano.">
+<title>Una sola línea</title>
+<meta name="claude:search" content="Acertijo en español, inglés y portugués: se unen todos los círculos con una sola línea, sin diagonales, cruces ni saltos. Tiene un menú de idioma y dificultad, 25 niveles, tres retos extra y un generador de niveles con solución única y código para compartir. Fondo verde, línea naranja y una mula que avisa los errores. También conocido como one line puzzle.">
+<meta name="description" content="Acertijo para el navegador: pasa por todos los círculos con una sola línea. 25 niveles y un generador con solución única.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f17);--ink:light-dark(#10291d,#eef7f1);--ring:light-dark(#0b7a43,#3fc07f);--line:light-dark(#f0642f,#ff7d4a);--on:light-dark(#fff,#23100a);--fill:light-dark(#f0642f,#ff7d4a);--bad:light-dark(#b3261e,#ffb4a8)}
+:root{color-scheme:light dark;--bg:light-dark(#0b5d3b,#062419);--deco:light-dark(#0f6d46,#0a3122);--on:#f2fbf5;--card:light-dark(#fff,#0e3526);--ink:light-dark(#10291d,#eef7f1);--ring:light-dark(#0b7a43,#52cf92);--line:#ff7a3d;--num:#2b0f04;--sun:#ffd23f;--bad:light-dark(#b3261e,#ffb4a8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
-main{max-width:620px;margin:auto;padding:24px 16px 40px}
-h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:600;margin:0 0 8px}
-p{margin:0 0 16px}
-button{font:500 16px Fredoka,"Trebuchet MS",sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--ring);border-radius:22px;background:none;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--line);outline-offset:3px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-h2{font-size:24px;line-height:1.2;font-weight:600;margin:0}h3{font-size:16px;font-weight:500;margin:14px 0 6px}
-#gn{margin-bottom:20px}#gn button{border-color:var(--fill)}#cm{min-height:26px;margin:8px 0 16px}#cm.bad{color:var(--bad)}
-input{font:500 16px Fredoka,"Trebuchet MS",sans-serif;width:150px;min-height:44px;padding:8px 16px;border:2px solid var(--ring);border-radius:22px;background:var(--bg);color:inherit}
-#wb{position:relative}
-#mu{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(72px,20vw,140px);font-weight:600;line-height:1;color:var(--bad);-webkit-text-stroke:14px var(--bg);paint-order:stroke fill;rotate:-8deg;animation:mu .25s ease-out}
-@keyframes mu{from{transform:scale(.4)}}@media(prefers-reduced-motion:reduce){#mu{animation:none}}
-#mu[hidden]{display:none}
-.busy svg{opacity:.35}
-.nav{align-items:center;flex-wrap:nowrap}.nav h2{flex:1;text-align:center}.nav button{font-size:24px;line-height:1;width:52px;padding:0}
-#lv button{width:46px;height:46px;padding:0}#lv .ok{background:var(--fill);border-color:var(--fill);color:var(--on)}#lv [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
-#sg{background:var(--ring);color:var(--bg)}[hidden]{display:none}
-#st{margin:8px 0 4px;font-weight:500;font-size:20px;min-height:60px}#st.bad{color:var(--bad)}
-svg{display:block;width:100%;max-height:58vh;touch-action:none;margin-bottom:16px;user-select:none;-webkit-user-select:none}
-svg g{cursor:pointer}svg circle{fill:var(--bg);stroke:var(--ring);stroke-width:6}
-svg .on circle{fill:var(--fill);stroke:var(--fill)}svg .last circle{stroke:var(--ink)}
-svg text{fill:var(--on);font-size:18px;font-weight:600;text-anchor:middle;pointer-events:none}
-</style></head><body><main>
-<h1>Una sola línea</h1>
-<p>Pasa por todos los círculos una sola vez, empezando en el 1. Si te confundes, ¡mula! No se vale ir en diagonal, cruzar la línea ni saltar espacios vacíos.</p>
-<h3>Generar un nivel nuevo</h3>
-<div class="row" id="gn"><button id="gF">Fácil</button><button id="gM">Medio</button><button id="gD">Difícil</button><button id="gE">Experto</button></div>
-<div class="row nav"><button id="pv" aria-label="Nivel anterior">‹</button><h2 id="nm">Nivel 1</h2><button id="nx" aria-label="Nivel siguiente">›</button></div>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;position:relative;background:var(--bg);color:var(--on);font:17px/1.5 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2;font-weight:600}h3{font-size:17px;font-weight:600}a{color:inherit}
+button,input{font:500 16px Fredoka,"Trebuchet MS",sans-serif;min-height:44px;padding:8px 18px;border:2px solid currentColor;border-radius:22px;background:none;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.main{background:var(--sun);border-color:var(--sun);color:#2b2000}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#deco{position:absolute;inset:0;width:100%;height:100%;z-index:-1}body{isolation:isolate}
+header,main,footer>div{width:100%;max-width:1080px;margin-inline:auto;padding-inline:16px}
+header{display:flex;align-items:center;gap:16px;padding-block:18px 6px;position:relative;z-index:5}
+h1{flex:1;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:600}
+#mb{display:flex;align-items:center;gap:10px}#mb i{width:18px;height:12px;border-block:3px solid;position:relative}#mb i::after{content:"";position:absolute;inset:1.5px 0 auto;border-top:3px solid}
+#menu{position:absolute;right:16px;top:100%;width:min(380px,calc(100% - 32px));background:var(--card);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 12px 32px #0006;display:grid;gap:10px}
+#menu button[aria-pressed=true]{background:var(--ring);border-color:var(--ring);color:var(--card)}
+#rules{max-width:62ch;margin-bottom:18px}
+</style>
+<svg id="deco" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="var(--deco)" stroke-width="34" stroke-linejoin="round"><path d="M-60 90H190V330H60V590H310V810H-60M1060 60H820V250H940V500H760V760H1060"/><g fill="var(--bg)" stroke-width="22"><circle cx="190" cy="90" r="52"/><circle cx="60" cy="330" r="52"/><circle cx="310" cy="590" r="52"/><circle cx="820" cy="60" r="52"/><circle cx="940" cy="500" r="52"/><circle cx="760" cy="760" r="52"/></g></g></svg>
+<header><h1 data-t="title">Una sola línea</h1>
+<button id="mb" class="main" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span data-t="menu">Menú</span></button>
+<div id="menu" hidden>
+<h3 data-t="lang">Idioma</h3><div class="row"><button id="les" lang="es">Español</button><button id="len" lang="en">English</button><button id="lpt" lang="pt">Português</button></div>
+<h3 data-t="diff">Dificultad</h3><div class="row"><button id="gF" data-t="F">Fácil</button><button id="gM" data-t="M">Medio</button><button id="gD" data-t="D">Difícil</button><button id="gE" data-t="E">Experto</button></div>
+</div></header>
+<style>
+main{flex:1;padding-block:6px 40px}
+#cols{display:grid;gap:24px}
+#play{background:var(--card);color:var(--ink);border-radius:28px;padding:18px;position:relative;margin-top:74px}
+#mule{position:absolute;right:28px;top:-92px;width:124px;height:96px;overflow:hidden}#mule svg{width:100%;position:absolute;top:0;max-height:none}
+.nav{display:flex;align-items:center;gap:10px}.nav h2{flex:1;text-align:center}.nav button{font-size:24px;line-height:1;width:48px;padding:0;color:var(--ring)}
+#st{margin:8px 0;font-weight:500;font-size:19px;line-height:1.3;min-height:50px;text-align:center}#st.bad{color:var(--bad)}#st.win{color:var(--ring)}
+#wb{position:relative}#bd{display:block;width:100%;max-height:50vh;touch-action:none;margin-bottom:14px;user-select:none;-webkit-user-select:none}.busy #bd{opacity:.3}
+#bd g{cursor:pointer}#bd circle{fill:var(--card);stroke:var(--ring);stroke-width:6}#bd g:not(.on):hover circle{stroke:var(--line)}
+#bd .on circle{fill:var(--line);stroke:var(--line)}#bd .last circle{stroke:var(--ink)}#bd text{fill:var(--num);font-size:19px;font-weight:600;text-anchor:middle;pointer-events:none}
+#play .row{justify-content:center}
+#mu{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none;font-size:clamp(64px,17vw,124px);font-weight:600;line-height:1;color:var(--bad);-webkit-text-stroke:14px var(--card);paint-order:stroke fill;rotate:-6deg;animation:mu .25s ease-out}#mu svg{width:clamp(130px,30vw,210px);-webkit-text-stroke:0;margin-bottom:-14px}
+@keyframes mu{from{transform:scale(.4)}}
+aside{display:grid;gap:14px;align-content:start}
+#lv{display:flex;gap:10px;flex-wrap:wrap}#lv button{min-width:48px;height:48px;padding:0 10px;border-radius:24px}#lv .ok{background:var(--line);border-color:var(--line);color:var(--num)}#lv [aria-pressed=true]{outline:3px solid var(--sun);outline-offset:2px}
+input{width:150px;background:var(--card);color:var(--ink);border-color:var(--card)}input::placeholder{color:inherit;opacity:.65}#cm{min-height:26px}
+hr{width:100%;border:0;border-top:2px solid var(--deco);margin:4px 0}
+@media(min-width:880px){#cols{grid-template-columns:minmax(0,1fr) 340px;gap:40px}aside{margin-top:74px}#mu{font-size:124px}#mu svg{width:210px}}
+</style>
+<main><p id="rules" data-t="rules">Pasa por todos los círculos una sola vez, empezando en el 1. No se vale ir en diagonal, cruzar la línea ni saltar espacios vacíos.</p>
+<div id="cols"><section id="play">
+<div id="mule" aria-hidden="true"></div>
+<div class="nav"><button id="pv">‹</button><h2 id="nm">Nivel 1</h2><button id="nx">›</button></div>
 <p id="st" aria-live="polite"></p>
-<div id="wb"><svg id="bd" role="group" aria-label="Tablero" viewBox="0 0 400 300"></svg><div id="mu" aria-hidden="true" hidden>¡MULA!</div></div>
-<div class="row"><button id="un">Deshacer</button><button id="re">Reiniciar</button><button id="sg" hidden>Siguiente nivel</button></div>
-<p style="margin-top:16px">Haz clic en el círculo vecino, arrastra el mouse o usa las flechas del teclado. Para regresar, haz clic en un círculo por el que ya pasaste.</p>
-<h2>Jugar un nivel con su código</h2>
-<p>Cada nivel generado tiene un código. Quien escriba el mismo código recibe el mismo nivel.</p>
-<form class="row" id="cf"><input id="cod" aria-label="Código del nivel" placeholder="D-048213" autocomplete="off" maxlength="9"><button>Abrir</button><button type="button" id="cp" hidden>Copiar código actual</button></form>
+<div id="wb"><svg id="bd" role="group" viewBox="0 0 400 300"></svg><div id="mu" aria-hidden="true" hidden></div></div>
+<div class="row"><button id="un" data-t="undo">Deshacer</button><button id="re" data-t="reset">Reiniciar</button><button id="sg" class="main" hidden></button></div>
+</section>
+<aside>
+<h2 id="gh">Fácil</h2><p id="tot"></p><div id="lv"></div>
+<div><button id="new" class="main" data-t="gen">Generar un nivel nuevo</button></div>
+<hr><h3 data-t="codeT">Jugar con un código</h3><p data-t="codeP">Cada nivel generado tiene un código. Quien escriba el mismo código recibe el mismo nivel.</p>
+<form class="row" id="cf"><input id="cod" placeholder="D-048213" autocomplete="off" maxlength="9"><button data-t="open">Abrir</button><button type="button" id="cp" data-t="copy" hidden>Copiar código</button></form>
 <p id="cm" aria-live="polite"></p>
-<h2 id="tot">Niveles</h2>
-<p id="gt" style="margin:4px 0 0"></p>
-<div id="lv"></div>
-</main>
+<hr><h3 data-t="howT">Controles</h3><p data-t="how">Haz clic en el círculo vecino, arrastra el mouse o usa las flechas del teclado. Para regresar, haz clic en un círculo por el que ya pasaste.</p>
+</aside></div></main>
+<style>
+footer{background:light-dark(#07432a,#03150e);padding-block:22px}
+footer>div{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:15px}footer p:first-child{flex:1 1 280px}footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}footer a{padding-block:4px}
+</style>
+<footer><div><p><span data-t="by">Creado por</span> <a href="https://github.com/vdeleong-tech">vdeleong-tech</a> · © 2026<br><span data-t="ver">Versión</span> 2.0.0 · <time id="dt" datetime="2026-12-18">18 de diciembre de 2026</time><br><span data-t="audit">Cada nivel tiene una única solución, comprobada por computadora.</span></p>
+<nav><a href="https://github.com/vdeleong-tech/Una-sola-linea" data-t="src">Código fuente</a><a href="https://github.com/vdeleong-tech/Una-sola-linea/commits/main" data-t="log">Historial de cambios</a><a href="https://github.com/vdeleong-tech/Una-sola-linea/issues" data-t="bug">Reportar un problema</a></nav></div></footer>
 <script>
 {
 // Generador: se ejecuta en un Worker. Devuelve solo el tablero, nunca el recorrido.
@@ -126,109 +151,146 @@ const maps=[
 ["OOO.OOO","OOOOOOO",".OOSOOO",".OOOOOO",".OOOOOO","..O.OOO"],
 // retos extra: los tres primeros que se publicaron
 ["OOOO.","SOOOO","OOO.O","OOO.."],["..OOO","OOOO.","OOOOO","OOOSO",".OOOO"],["OOOOOO","OOOOOO",".O.SO.",".O..OO",".OOOOO","OOOOOO"]];
-const T=maps.length,groups=[["Fácil",0,6],["Medio",6,12],["Difícil",12,19],["Experto",19,25],["Retos extra",25,28]];
-const GN=T,kinds={F:"Fácil",M:"Medio",D:"Difícil",E:"Experto"};let gen=null,won=[],seen=[],job=0;
-const name=i=>i===GN?gen.code+" · "+kinds[gen.code[0]]:i<25?`Nivel ${i+1}`:`Reto extra ${"ABC"[i-25]}`;
+const L={
+es:{title:'Una sola línea',menu:'Menú',lang:'Idioma',diff:'Dificultad',F:'Fácil',M:'Medio',D:'Difícil',E:'Experto',rules:'Pasa por todos los círculos una sola vez, empezando en el 1. No se vale ir en diagonal, cruzar la línea ni saltar espacios vacíos.',undo:'Deshacer',reset:'Reiniciar',gen:'Generar un nivel nuevo',codeT:'Jugar con un código',codeP:'Cada nivel generado tiene un código. Quien escriba el mismo código recibe el mismo nivel.',open:'Abrir',copy:'Copiar código',howT:'Controles',how:'Haz clic en el círculo vecino, arrastra el mouse o usa las flechas del teclado. Para regresar, haz clic en un círculo por el que ya pasaste.',by:'Creado por',ver:'Versión',audit:'Cada nivel tiene una única solución, comprobada por computadora.',src:'Código fuente',log:'Historial de cambios',bug:'Reportar un problema',
+level:n=>'Nivel '+n,extra:c=>'Reto extra '+c,next:'Siguiente nivel',prevL:'Nivel anterior',board:'Tablero',codeL:'Código del nivel',count:(a,n)=>`${a} de ${n} círculos`,win:n=>`¡Resuelto! Pasaste por los ${n} círculos.`,stuck:(a,n)=>`¡Mula! Te quedaste sin salida: llevas ${a} de ${n}. Regresa y prueba otro camino.`,bad:'¡Mula! Ese no se puede: solo al círculo de al lado, arriba o abajo.',wall:'¡Mula! Por ahí no se puede.',busy:'Generando un nivel con una sola solución…',tot:(a,n,g)=>`${a} de ${n} resueltos. Niveles generados resueltos: ${g}.`,cell:(r,c,k)=>`Fila ${r}, columna ${c}${k?', paso '+k:''}`,ok:', resuelto',badCode:'Escribe una letra (F, M, D o E) y hasta seis números, como D-048213.',copied:c=>'Código copiado: '+c,copyThis:c=>'Copia este código: '+c},
+en:{title:'One line',menu:'Menu',lang:'Language',diff:'Difficulty',F:'Easy',M:'Medium',D:'Hard',E:'Expert',rules:'Visit every circle exactly once, starting at 1. No diagonals, no crossing the line and no jumping over empty spaces.',undo:'Undo',reset:'Restart',gen:'Generate a new level',codeT:'Play with a code',codeP:'Every generated level has a code. Anyone who enters the same code gets the same level.',open:'Open',copy:'Copy code',howT:'Controls',how:'Click a neighbouring circle, drag the mouse or use the arrow keys. To go back, click a circle you have already visited.',by:'Created by',ver:'Version',audit:'Every level has exactly one solution, checked by computer.',src:'Source code',log:'Change history',bug:'Report a problem',
+level:n=>'Level '+n,extra:c=>'Extra challenge '+c,next:'Next level',prevL:'Previous level',board:'Board',codeL:'Level code',count:(a,n)=>`${a} of ${n} circles`,win:n=>`Solved! You visited all ${n} circles.`,stuck:(a,n)=>`¡Mula! You're stuck at ${a} of ${n}. Go back and try another path.`,bad:'¡Mula! Not allowed: only to the circle beside, above or below.',wall:"¡Mula! You can't go that way.",busy:'Generating a level with exactly one solution…',tot:(a,n,g)=>`${a} of ${n} solved. Generated levels solved: ${g}.`,cell:(r,c,k)=>`Row ${r}, column ${c}${k?', step '+k:''}`,ok:', solved',badCode:'Enter a letter (F, M, D or E) and up to six digits, like D-048213.',copied:c=>'Code copied: '+c,copyThis:c=>'Copy this code: '+c},
+pt:{title:'Uma só linha',menu:'Menu',lang:'Idioma',diff:'Dificuldade',F:'Fácil',M:'Médio',D:'Difícil',E:'Especialista',rules:'Passe por todos os círculos uma única vez, começando no 1. Não vale ir na diagonal, cruzar a linha nem pular espaços vazios.',undo:'Desfazer',reset:'Reiniciar',gen:'Gerar um nível novo',codeT:'Jogar com um código',codeP:'Cada nível gerado tem um código. Quem digitar o mesmo código recebe o mesmo nível.',open:'Abrir',copy:'Copiar código',howT:'Controles',how:'Clique no círculo vizinho, arraste o mouse ou use as setas do teclado. Para voltar, clique em um círculo por onde já passou.',by:'Criado por',ver:'Versão',audit:'Cada nível tem uma única solução, verificada por computador.',src:'Código-fonte',log:'Histórico de alterações',bug:'Relatar um problema',
+level:n=>'Nível '+n,extra:c=>'Desafio extra '+c,next:'Próximo nível',prevL:'Nível anterior',board:'Tabuleiro',codeL:'Código do nível',count:(a,n)=>`${a} de ${n} círculos`,win:n=>`Resolvido! Você passou pelos ${n} círculos.`,stuck:(a,n)=>`¡Mula! Você ficou sem saída: ${a} de ${n}. Volte e tente outro caminho.`,bad:'¡Mula! Esse não pode: só para o círculo ao lado, acima ou abaixo.',wall:'¡Mula! Por aí não dá.',busy:'Gerando um nível com uma única solução…',tot:(a,n,g)=>`${a} de ${n} resolvidos. Níveis gerados resolvidos: ${g}.`,cell:(r,c,k)=>`Linha ${r}, coluna ${c}${k?', passo '+k:''}`,ok:', resolvido',badCode:'Digite uma letra (F, M, D ou E) e até seis números, como D-048213.',copied:c=>'Código copiado: '+c,copyThis:c=>'Copie este código: '+c}};
+const T=maps.length,GN=T,KEY='una-linea-v1',$=i=>document.getElementById(i);
+const range=(a,b)=>Array.from({length:b-a},(_,k)=>a+k);
+const lists={F:range(0,6),M:[...range(6,12),25],D:[...range(12,19),26],E:[...range(19,25),27]};
 const cellsOf=m=>m.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.'?[]:[x+','+y]));
-const cells=maps.map(cellsOf);
 const startOf=m=>{const y=m.findIndex(r=>r.includes('S'));return m[y].indexOf('S')+','+y};
-const first=maps.map(startOf);
-const $=i=>document.getElementById(i),KEY='una-linea-v1';
-let lv=0,paths=first.map(s=>[s]),msg='',drag=false;
+const cells=maps.map(cellsOf),first=maps.map(startOf),paths=first.map(s=>[s]);
+let lang=['en','pt'].find(l=>(navigator.language||'').startsWith(l))||'es';
+let lv=0,msg='',drag=false,gen=null,won=[],seen=[],job=0,working=false,mt;
+const t=k=>L[lang][k];
+const kind=i=>i===GN?gen.code[0]:Object.keys(lists).find(k=>lists[k].includes(i));
+const list=k=>gen&&gen.code[0]===k?[...lists[k],GN]:lists[k];
+const name=i=>i===GN?gen.code:i<25?t('level')(i+1):t('extra')('ABC'[i-25]);
 const xy=c=>c.split(',').map(Number);
 const near=(a,b)=>{const[p,q]=xy(a),[r,s]=xy(b);return Math.abs(p-r)+Math.abs(q-s)===1};
 const valid=(p,i)=>Array.isArray(p)&&p[0]===first[i]&&new Set(p).size===p.length&&p.every((c,k)=>cells[i].includes(c)&&(!k||near(p[k-1],c)));
+const done=i=>paths[i].length===cells[i].length;
+const last=()=>paths[lv][paths[lv].length-1];
+const stuck=()=>!done(lv)&&!cells[lv].some(c=>!paths[lv].includes(c)&&near(c,last()));
 function put(code,map){gen={code,map};maps[GN]=map;cells[GN]=cellsOf(map);first[GN]=startOf(map);paths[GN]=[first[GN]]}
-const state=()=>({lv,paths:paths.slice(0,T),gen,gp:paths[GN],won,seen});
+const state=()=>({lv,lang,paths:paths.slice(0,T),gen,gp:paths[GN],won,seen});
 function load(d){
  if(!d||!Array.isArray(d.paths))return;
+ if(L[d.lang])lang=d.lang;
  if(Array.isArray(d.won))won=d.won;if(Array.isArray(d.seen))seen=d.seen;
- if(d.gen&&/^[FMDE]-\d{6}$/.test(d.gen.code)&&Array.isArray(d.gen.map)&&d.gen.map.length<9&&d.gen.map.every(x=>/^[SO.]{1,9}$/.test(x))&&d.gen.map.join('').split('S').length===2){put(d.gen.code,d.gen.map);if(valid(d.gp,GN))paths[GN]=d.gp}
+ const g=d.gen;
+ if(g&&/^[FMDE]-\d{6}$/.test(g.code)&&Array.isArray(g.map)&&g.map.length<9&&g.map.every(x=>/^[SO.]{1,9}$/.test(x))&&g.map.join('').split('S').length===2){put(g.code,g.map);if(valid(d.gp,GN))paths[GN]=d.gp}
  const o=d.paths.length===3?25:0; // avance guardado cuando solo había tres retos
  d.paths.forEach((p,i)=>{if(i+o<T&&valid(p,i+o))paths[i+o]=p});
  if(!o&&Number.isInteger(d.lv)&&d.lv>=0&&(d.lv<T||d.lv===GN&&gen))lv=d.lv;
 }
-const done=i=>paths[i].length===cells[i].length;
-$('lv').innerHTML=groups.map(([g,a,b])=>`<h3>${g}</h3><div class="row">`+maps.slice(a,b).map((_,k)=>`<button id="n${a+k}">${a<25?a+k+1:'ABC'[k]}</button>`).join('')+'</div>').join('');
+// La mula: tranquila, enojada o contenta
+const mule=m=>`<svg viewBox="0 0 200 ${m==='bad'?196:155}"><g stroke="#3a2a20" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<g fill="#8b6a52">${m==='bad'?'<path d="M70 66C40 60 14 66 4 82 24 94 54 92 76 82Z"/><path d="M130 66C160 60 186 66 196 82 176 94 146 92 124 82Z"/>':'<path d="M66 66C48 46 42 20 48 4 68 14 84 38 88 58Z"/><path d="M134 66C152 46 158 20 152 4 132 14 116 38 112 58Z"/>'}
+<path d="M100 44C66 44 56 68 60 96 63 118 62 136 66 152 70 178 84 188 100 188S130 178 134 152C138 136 137 118 140 96 144 68 134 44 100 44Z"/></g>
+<path d="M100 122C74 122 58 136 60 158 62 180 80 190 100 190S138 180 140 158C142 136 126 122 100 122Z" fill="#ecd9c6"/>
+<path d="M84 50C84 32 92 24 102 18 100 28 112 28 118 40 118 54 108 70 100 78 92 70 86 60 84 50Z" fill="#3a2a20"/>
+<g fill="#3a2a20" stroke="none"><ellipse cx="86" cy="140" rx="5" ry="7"/><ellipse cx="114" cy="140" rx="5" ry="7"/></g>
+${m==='win'?'<path d="M72 100q8-12 16 0M112 100q8-12 16 0" fill="none"/>':`<g fill="#fff"><circle cx="80" cy="97" r="11"/><circle cx="120" cy="97" r="11"/></g><g fill="#3a2a20" stroke="none"><circle cx="82" cy="99" r="5"/><circle cx="118" cy="99" r="5"/></g>`}
+${m==='bad'?'<path d="M64 80l26 10M136 80l-26 10" fill="none"/><path d="M78 158h44v16H78z" fill="#fff"/><path d="M92 158v16M107 158v16" stroke-width="3"/>':''}</g></svg>`;
+$('mu').innerHTML=mule('bad')+'<span>¡MULA!</span>';
+function mula(){const m=$('mu');clearTimeout(mt);m.hidden=true;void m.offsetWidth;m.hidden=false;mt=setTimeout(()=>m.hidden=true,1100)}
 function draw(){
- const m=maps[lv],p=paths[lv],pos=c=>xy(c).map(v=>v*70+35);
+ const m=maps[lv],p=paths[lv],k=kind(lv),n=cells[lv].length,win=p.length===n,pos=c=>xy(c).map(v=>v*70+35);
+ document.documentElement.lang=lang;document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ $('dt').textContent=new Date(2026,11,18).toLocaleDateString({es:'es-GT',en:'en-US',pt:'pt-BR'}[lang],{dateStyle:'long'});
+ for(const l in L)$('l'+l).setAttribute('aria-pressed',l===lang);
+ for(const q in lists)$('g'+q).setAttribute('aria-pressed',q===k);
+ $('pv').ariaLabel=t('prevL');$('nx').ariaLabel=t('next');$('bd').setAttribute('aria-label',t('board'));$('cod').ariaLabel=t('codeL');
  $('bd').setAttribute('viewBox',`0 0 ${m[0].length*70} ${m.length*70}`);
- $('bd').innerHTML=`<polyline points="${p.map(c=>pos(c).join()).join(' ')}" fill="none" stroke="var(--line)" stroke-width="12" stroke-linejoin="round"/>`+cells[lv].map(c=>{
+ $('bd').innerHTML=`<polyline points="${p.map(c=>pos(c).join()).join(' ')}" fill="none" stroke="var(--line)" stroke-width="14" stroke-linejoin="round"/>`+cells[lv].map(c=>{
   const[x,y]=pos(c),i=p.indexOf(c),[a,b]=xy(c);
-  return `<g data-c="${c}" role="button" aria-label="Fila ${b+1}, columna ${a+1}${i<0?'':', paso '+(i+1)}" class="${i<0?'':'on'} ${i===p.length-1?'last':''}"><circle cx="${x}" cy="${y}" r="23"/>${i<0?'':`<text x="${x}" y="${y+6}">${i+1}</text>`}</g>`}).join('');
- const n=cells[lv].length,win=p.length===n,stuck=!win&&!cells[lv].some(c=>!p.includes(c)&&near(c,p[p.length-1]));
- $('st').textContent=msg||(win?'¡Resuelto! Pasaste por los '+n+' círculos.':stuck?`¡Mula! Te quedaste sin salida: llevas ${p.length} de ${n}. Regresa y prueba otro camino.`:`${p.length} de ${n} círculos`);
- $('st').className=msg?'bad':'';
- $('nm').textContent=name(lv)+(lv<25?' · '+groups.find(g=>lv<g[2])[0]:'');
+  return `<g data-c="${c}" role="button" aria-label="${t('cell')(b+1,a+1,i+1)}" class="${i<0?'':'on'} ${i===p.length-1?'last':''}"><circle cx="${x}" cy="${y}" r="23"/>${i<0?'':`<text x="${x}" y="${y+6.5}">${i+1}</text>`}</g>`}).join('');
  if(win&&lv===GN&&!won.includes(gen.code))won.push(gen.code);
- $('gt').textContent=`Niveles generados resueltos: ${won.length}`;
- $('cp').hidden=lv!==GN;
- $('sg').hidden=!win||lv===T-1;$('sg').textContent=lv===GN?'Generar otro':'Siguiente nivel';
- maps.slice(0,T).forEach((_,i)=>{const b=$('n'+i);b.setAttribute('aria-pressed',i===lv);b.className=done(i)?'ok':'';b.setAttribute('aria-label',name(i)+(done(i)?', resuelto':''))});
- $('tot').textContent=`Niveles: ${maps.filter((_,i)=>i<25&&done(i)).length} de 25 resueltos`;
+ const trapped=stuck();
+ $('st').textContent=working?t('busy'):msg?t(msg):win?t('win')(n):t(trapped?'stuck':'count')(p.length,n);
+ $('st').className=working?'':msg||trapped?'bad':win?'win':'';
+ document.body.classList.toggle('busy',working);
+ $('mule').innerHTML=mule(win?'win':'idle');
+ $('nm').textContent=name(lv)+' · '+t(k);$('gh').textContent=t(k);
+ const l=list(k);
+ $('lv').innerHTML=l.map(i=>`<button data-l="${i}" aria-pressed="${i===lv}" aria-label="${name(i)+(done(i)?t('ok'):'')}" class="${done(i)?'ok':''}">${i===GN?gen.code:i<25?i+1:'ABC'[i-25]}</button>`).join('');
+ $('tot').textContent=t('tot')(lists[k].filter(done).length,lists[k].length,won.length);
+ $('sg').hidden=!win||working;$('sg').textContent=t(nextOf()===null?'gen':'next');$('cp').hidden=lv!==GN;
  try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}
 }
-let mt;
-function mula(){const m=$('mu');clearTimeout(mt);m.hidden=true;void m.offsetWidth;m.hidden=false;mt=setTimeout(()=>m.hidden=true,1100)}
-const stuckNow=()=>{const p=paths[lv];return !done(lv)&&!cells[lv].some(c=>!p.includes(c)&&near(c,p[p.length-1]))};
+const nextOf=()=>{const l=lists[kind(lv)],i=l.indexOf(lv);return i<0||i===l.length-1?null:l[i+1]};
 function go(c,quiet){
  const p=paths[lv],i=p.indexOf(c);
  if(i>=0){if(quiet&&i!==p.length-2)return;paths[lv]=p.slice(0,i+1);msg=''}
- else if(near(c,p[p.length-1])){p.push(c);msg='';if(stuckNow())mula()}
- else{if(quiet)return;mula();msg='¡Mula! Ese no se puede: solo al círculo de al lado, arriba o abajo.'}
+ else if(near(c,last())){p.push(c);msg='';if(stuck())mula()}
+ else{if(quiet)return;mula();msg='bad'}
  draw();
 }
 const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-c]')?.dataset.c;
-$('bd').addEventListener('pointerdown',e=>{const c=at(e);if(c){e.preventDefault();drag=true;if(c!==paths[lv][paths[lv].length-1])go(c)}});
-addEventListener('pointermove',e=>{if(!drag)return;const c=at(e),p=paths[lv];if(c&&c!==p[p.length-1])go(c,true)});
-for(const t of['pointerup','pointercancel'])addEventListener(t,()=>drag=false);
+$('bd').addEventListener('pointerdown',e=>{const c=at(e);if(c&&!working){e.preventDefault();drag=true;if(c!==last())go(c)}});
+addEventListener('pointermove',e=>{if(!drag)return;const c=at(e);if(c&&c!==last())go(c,true)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>drag=false);
 const undo=()=>{if(paths[lv].length>1)paths[lv].pop();msg='';draw()};
+const menu=o=>{$('menu').hidden=!o;$('mb').setAttribute('aria-expanded',o)};
 addEventListener('keydown',e=>{
- if(e.target.closest?.('input'))return;
+ if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('mb').focus();return}
+ if(working||e.target.closest?.('input'))return;
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
- if(d){e.preventDefault();const p=paths[lv],[x,y]=xy(p[p.length-1]),c=(x+d[0])+','+(y+d[1]);if(p.includes(c)&&c!==p[p.length-2]||!cells[lv].includes(c)){mula();msg='¡Mula! Por ahí no se puede.';draw()}else go(c,true)}
+ if(d){e.preventDefault();const p=paths[lv],[x,y]=xy(last()),c=(x+d[0])+','+(y+d[1]);if(p.includes(c)&&c!==p[p.length-2]||!cells[lv].includes(c)){mula();msg='wall';draw()}else go(c,true)}
  else if(e.key==='Backspace'){e.preventDefault();undo()}
 });
-$('un').onclick=undo;
-$('re').onclick=()=>{paths[lv]=[first[lv]];msg='';draw()};
 // Generación en segundo plano, para que la página no se trabe
-let worker=null,local=null;const waits=new Map;let req=0;
+let worker=null,local=null,req=0;const waits=new Map;
+const here=(k,n)=>(local??=makeGen())(k,n);
 try{
  worker=new Worker(URL.createObjectURL(new Blob([`${makeGen};const g=makeGen();onmessage=e=>postMessage([e.data[0],g(e.data[1],e.data[2])])`],{type:'text/javascript'})));
  worker.onmessage=e=>{waits.get(e.data[0])?.[0](e.data[1]);waits.delete(e.data[0])};
- worker.onerror=()=>{worker=null;for(const[f,t,n]of waits.values())f(here(t,n));waits.clear()};
+ worker.onerror=()=>{worker=null;for(const[f,k,n]of waits.values())f(here(k,n));waits.clear()};
 }catch{worker=null}
-const here=(t,n)=>(local??=makeGen())(t,n);
-const build=(t,n)=>new Promise(f=>{if(worker){waits.set(++req,[f,t,n]);worker.postMessage([req,t,n])}else setTimeout(()=>f(here(t,n)),30)});
-const busy=b=>{document.body.classList.toggle('busy',b);if(b){$('st').textContent='Generando un nivel con una sola solución…';$('st').className=''}};
+const build=(k,n)=>new Promise(f=>{if(worker){waits.set(++req,[f,k,n]);worker.postMessage([req,k,n])}else setTimeout(()=>f(here(k,n)),30)});
 // Firma del tablero: la misma aunque esté girado o en espejo, para no repetir niveles
 function sign(m){const out=[];let g=m.map(r=>[...r]);for(let k=0;k<8;k++){out.push(g.map(r=>r.join('')).join('/'));g=k===3?g.map(r=>[...r].reverse()):g[0].map((_,x)=>g.map(r=>r[x]).reverse())}return out.sort()[0]}
-function show(code,map){const q=sign(map);if(!seen.includes(q)){seen.push(q);if(seen.length>800)seen.shift()}put(code,map);lv=GN;msg='';busy(false);draw()}
-async function fresh(t){
- const me=++job;busy(true);
- for(let k=0;;k++){
-  const n=1+Math.floor(Math.random()*999999),map=await build(t,n);
+const open=i=>{job++;working=false;lv=i;msg='';draw()};
+function show(code,map){const q=sign(map);if(!seen.includes(q)){seen.push(q);if(seen.length>800)seen.shift()}put(code,map);open(GN)}
+const start=()=>{working=true;msg='';draw();return++job};
+async function fresh(k){
+ const me=start();
+ for(let i=0;;i++){
+  const n=1+Math.floor(Math.random()*999999),map=await build(k,n);
   if(me!==job)return;
-  if(k<30&&seen.includes(sign(map)))continue;
-  return show(t+'-'+String(n).padStart(6,'0'),map);
+  if(i<30&&seen.includes(sign(map)))continue;
+  return show(k+'-'+String(n).padStart(6,'0'),map);
  }
 }
-for(const t in kinds)$('g'+t).onclick=()=>fresh(t);
-const note=(t,bad)=>{$('cm').textContent=t;$('cm').className=bad?'bad':''};
+const note=(x,bad)=>{$('cm').textContent=x;$('cm').className=bad?'bad':''};
+const step=d=>{const l=list(kind(lv));open(l[(l.indexOf(lv)+d+l.length)%l.length])};
+$('un').onclick=undo;
+$('re').onclick=()=>{paths[lv]=[first[lv]];msg='';draw()};
+$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('sg').onclick=()=>{const n=nextOf();n===null?fresh(kind(lv)):open(n)};
+$('new').onclick=()=>{fresh(kind(lv));$('play').scrollIntoView({block:'nearest'})};
+$('lv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){open(+b.dataset.l);$('play').scrollIntoView({block:'nearest'})}};
+$('mb').onclick=()=>menu($('menu').hidden);
+addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)});
+for(const l in L)$('l'+l).onclick=()=>{lang=l;note('');draw()};
+for(const k in lists)$('g'+k).onclick=()=>{if(k!==kind(lv))open(lists[k].find(i=>!done(i))??lists[k][0]);menu(false)};
 $('cod').oninput=()=>note('');
 $('cf').onsubmit=async e=>{
  e.preventDefault();const m=$('cod').value.trim().toUpperCase().match(/^([FMDE])\s*-?\s*(\d{1,6})$/);
- if(!m)return note('Escribe una letra (F, M, D o E) y hasta seis números, como D-048213.',true);
- const me=++job;busy(true);const map=await build(m[1],+m[2]);
- if(me===job){show(m[1]+'-'+m[2].padStart(6,'0'),map);note('');scrollTo({top:0})}
+ if(!m)return note(t('badCode'));
+ const me=start(),map=await build(m[1],+m[2]);
+ if(me===job){show(m[1]+'-'+m[2].padStart(6,'0'),map);note('');$('play').scrollIntoView({block:'nearest'})}
 };
-$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(gen.code);note('Código copiado: '+gen.code)}catch{note('Copia este código: '+gen.code)}};
-const open=i=>{job++;busy(false);const n=gen?T+1:T;lv=(i+n)%n;msg='';draw()};
-maps.slice(0,T).forEach((_,i)=>$('n'+i).onclick=()=>{open(i);scrollTo({top:0})});
-$('pv').onclick=()=>open(lv-1);$('nx').onclick=()=>open(lv+1);$('sg').onclick=()=>lv===GN?fresh(gen.code[0]):open(lv+1);
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(gen.code);note(t('copied')(gen.code))}catch{note(t('copyThis')(gen.code))}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
-const h=window.claude?.hot,start=d=>{load(d);draw()};
+const h=window.claude?.hot,boot=d=>{load(d);draw()};
 h?.snapshot?.(state);
-h?.ready?h.ready(start):start(h?.data);
+h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>
