@@ -102,5 +102,4 @@ No hay nada que instalar. Descarga el repositorio (**Code → Download ZIP**) y 
 ```
 index.html   El juego completo: HTML, CSS y JavaScript, sin dependencias
 capturas/    Imágenes de este README
-.nojekyll    Le indica a GitHub Pages que sirva los archivos tal cual
 ```
