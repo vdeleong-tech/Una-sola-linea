@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reto una sola línea</title>
+<meta name="description" content="Acertijo en español con 25 niveles, de fácil a experto, tres retos extra y un generador de niveles nuevos con solución única y código para compartir: hay que unir todos los círculos con una sola línea, sin diagonales, cruces ni saltos. Se juega con el mouse, el dedo o las flechas del teclado. Tablero verde con línea naranja. También conocido como one line puzzle o camino hamiltoniano.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1f17);--ink:light-dark(#10291d,#eef7f1);--ring:light-dark(#0b7a43,#3fc07f);--line:light-dark(#f0642f,#ff7d4a);--on:light-dark(#fff,#23100a);--fill:light-dark(#f0642f,#ff7d4a);--bad:light-dark(#b3261e,#ffb4a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:24px 16px 40px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;font-weight:600;margin:0 0 8px}
+p{margin:0 0 16px}
+button{font:500 16px Fredoka,"Trebuchet MS",sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--ring);border-radius:22px;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--line);outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:0}h3{font-size:16px;font-weight:500;margin:14px 0 6px}
+#gn{margin-bottom:20px}#gn button{border-color:var(--fill)}#cm{min-height:26px;margin:8px 0 16px}#cm.bad{color:var(--bad)}
+input{font:500 16px Fredoka,"Trebuchet MS",sans-serif;width:150px;min-height:44px;padding:8px 16px;border:2px solid var(--ring);border-radius:22px;background:var(--bg);color:inherit}
+#wb{position:relative}
+#mu{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(72px,20vw,140px);font-weight:600;line-height:1;color:var(--bad);-webkit-text-stroke:14px var(--bg);paint-order:stroke fill;rotate:-8deg;animation:mu .25s ease-out}
+@keyframes mu{from{transform:scale(.4)}}@media(prefers-reduced-motion:reduce){#mu{animation:none}}
+#mu[hidden]{display:none}
+.busy svg{opacity:.35}
+.nav{align-items:center;flex-wrap:nowrap}.nav h2{flex:1;text-align:center}.nav button{font-size:24px;line-height:1;width:52px;padding:0}
+#lv button{width:46px;height:46px;padding:0}#lv .ok{background:var(--fill);border-color:var(--fill);color:var(--on)}#lv [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+#sg{background:var(--ring);color:var(--bg)}[hidden]{display:none}
+#st{margin:8px 0 4px;font-weight:500;font-size:20px;min-height:60px}#st.bad{color:var(--bad)}
+svg{display:block;width:100%;max-height:58vh;touch-action:none;margin-bottom:16px;user-select:none;-webkit-user-select:none}
+svg g{cursor:pointer}svg circle{fill:var(--bg);stroke:var(--ring);stroke-width:6}
+svg .on circle{fill:var(--fill);stroke:var(--fill)}svg .last circle{stroke:var(--ink)}
+svg text{fill:var(--on);font-size:18px;font-weight:600;text-anchor:middle;pointer-events:none}
+</style></head><body><main>
+<h1>Una sola línea</h1>
+<p>Pasa por todos los círculos una sola vez, empezando en el 1. Si te confundes, ¡mula! No se vale ir en diagonal, cruzar la línea ni saltar espacios vacíos.</p>
+<h3>Generar un nivel nuevo</h3>
+<div class="row" id="gn"><button id="gF">Fácil</button><button id="gM">Medio</button><button id="gD">Difícil</button><button id="gE">Experto</button></div>
+<div class="row nav"><button id="pv" aria-label="Nivel anterior">‹</button><h2 id="nm">Nivel 1</h2><button id="nx" aria-label="Nivel siguiente">›</button></div>
+<p id="st" aria-live="polite"></p>
+<div id="wb"><svg id="bd" role="group" aria-label="Tablero" viewBox="0 0 400 300"></svg><div id="mu" aria-hidden="true" hidden>¡MULA!</div></div>
+<div class="row"><button id="un">Deshacer</button><button id="re">Reiniciar</button><button id="sg" hidden>Siguiente nivel</button></div>
+<p style="margin-top:16px">Haz clic en el círculo vecino, arrastra el mouse o usa las flechas del teclado. Para regresar, haz clic en un círculo por el que ya pasaste.</p>
+<h2>Jugar un nivel con su código</h2>
+<p>Cada nivel generado tiene un código. Quien escriba el mismo código recibe el mismo nivel.</p>
+<form class="row" id="cf"><input id="cod" aria-label="Código del nivel" placeholder="D-048213" autocomplete="off" maxlength="9"><button>Abrir</button><button type="button" id="cp" hidden>Copiar código actual</button></form>
+<p id="cm" aria-live="polite"></p>
+<h2 id="tot">Niveles</h2>
+<p id="gt" style="margin:4px 0 0"></p>
+<div id="lv"></div>
+</main>
+<script>
+{
+// Generador: se ejecuta en un Worker. Devuelve solo el tablero, nunca el recorrido.
+function makeGen(){
+ // [ancho, alto, círculos mínimos, círculos máximos, candidatos a comparar]
+ const K={F:[4,4,10,13,2],M:[5,5,15,19,6],D:[6,5,20,24,8],E:[7,6,27,32,8]};
+ return (type,seed)=>{
+  let s=(seed*2654435761^type.charCodeAt(0)*40503)>>>0;
+  const rnd=n=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)%n}; // mulberry32
+  const [W,H,lo,hi,want]=K[type],size=W*H,nb=[];
+  for(let i=0;i<size;i++){const x=i%W,a=[];if(x)a.push(i-1);if(x<W-1)a.push(i+1);if(i>=W)a.push(i-W);if(i<size-W)a.push(i+W);nb.push(a)}
+  const free=new Uint8Array(size),mark=new Int32Array(size),stack=new Int32Array(size);
+  let stamp=0,sols=0,nodes=0;
+  // Cuenta caminos hamiltonianos desde c hasta encontrar 2. Descarta ramas imposibles:
+  // círculos aislados del resto, o más de un círculo obligado a ser el final.
+  function count(c,left){
+   if(sols>1||nodes>60000)return;
+   nodes++;
+   if(!left){sols++;return}
+   let top=0,seen=0,ends=0;stamp++;
+   for(const q of nb[c])if(free[q]){stack[top++]=q;mark[q]=stamp;break}
+   while(top){
+    const i=stack[--top];let d=0,touch=false;seen++;
+    for(const q of nb[i]){if(q===c)touch=true;if(free[q]){d++;if(mark[q]!==stamp){mark[q]=stamp;stack[top++]=q}}}
+    if(!touch&&d<2)ends++;
+   }
+   if(seen!==left||ends>1)return;
+   for(const q of nb[c])if(free[q]){free[q]=0;count(q,left-1);free[q]=1}
+  }
+  // Dificultad: cuántos pasos da quien prueba todo sin pensar.
+  function effort(c){if(nodes>400000)return;nodes++;for(const q of nb[c])if(free[q]){free[q]=0;effort(q);free[q]=1}}
+  const N=lo+rnd(hi-lo+1);let best=null,score=-1,got=0;
+  while(got<want){
+   free.fill(0);const p=[rnd(size)];free[p[0]]=1;
+   while(p.length<N){const o=nb[p[p.length-1]].filter(q=>!free[q]);if(!o.length)break;const q=o[rnd(o.length)];free[q]=1;p.push(q)}
+   if(p.length<N)continue;
+   free[p[0]]=0;sols=nodes=0;count(p[0],N-1);
+   if(sols!==1||nodes>60000)continue;
+   got++;nodes=0;effort(p[0]);
+   if(nodes>score){score=nodes;best=p}
+  }
+  const xs=best.map(i=>i%W),ys=best.map(i=>i/W|0),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,h=Math.max(...ys)-y0+1;
+  const g=Array.from({length:h},()=>Array(w).fill('.'));
+  best.forEach((_,k)=>g[ys[k]-y0][xs[k]-x0]=k?'O':'S');
+  return g.map(r=>r.join(''));
+ };
+}
+
+// O = círculo, S = inicio, . = vacío
+const maps=[
+["OOOO","OO..","SO.."],
+["OOOO","SOOO","...O"],
+["SO.O","OOOO","OOO."],
+[".OOO","OOOO","..OO","..SO"],
+[".OO.","OOOO",".OOO",".SOO"],
+["SOO.","OOOO","OOO.","OOO."],
+["OOO..","OOO..","OOOOO","SOO.."],
+["..O..",".OOOO","SOOOO","OOOOO"],
+[".OOOO","OOOOO",".OOOO",".SOO."],
+["OOOO.","OOOO.","SOOOO","OOOO."],
+["OOOO.","OOOOO","OOOO.",".OOO.","..SO."],
+["..OOO","SOOOO","OOOOO","OOOOO",".O..."],
+["OOOO.","SOOOO","OOOOO","OOOOO","O...."],
+["OOOO.","OOOO.","OOOO.","SOOOO","OOOO."],
+[".OOOOS","OOOOOO","OOOOO.","OOOOO.","....O."],
+[".OOOO.",".OOOO.",".OOOO.","OOOOOO",".OOOOS"],
+[".....O",".OOOOO","OOOOOO","OOOOOS","OOOOOO"],
+[".OOOOO",".OOOOO","OOOOOO",".OOOOS","..OOOO"],
+[".OOOOO","OOOOOO","OOOOOO",".OOOO.",".SOOO.","...O.."],
+["..O...",".OOOO.","OOOOOO","OOOOOO","OOOOO.","OSOOO."],
+[".O....",".OOOO.","OOOOOO","OOOOOS","OOOOOO",".OOOOO"],
+[".O.OOO","OOOOOO","OOOOOO","OOOOOO","OOOOO.",".OOS.."],
+["OOOO...","OOOOO..","OSOOOO.","OOOOOOO","OOOOO.O",".OOOO.."],
+[".OOOOOO","OOOOOOO","SOOOOOO","OOOOOO.","OOO....","OOOOO.."],
+["OOO.OOO","OOOOOOO",".OOSOOO",".OOOOOO",".OOOOOO","..O.OOO"],
+// retos extra: los tres primeros que se publicaron
+["OOOO.","SOOOO","OOO.O","OOO.."],["..OOO","OOOO.","OOOOO","OOOSO",".OOOO"],["OOOOOO","OOOOOO",".O.SO.",".O..OO",".OOOOO","OOOOOO"]];
+const T=maps.length,groups=[["Fácil",0,6],["Medio",6,12],["Difícil",12,19],["Experto",19,25],["Retos extra",25,28]];
+const GN=T,kinds={F:"Fácil",M:"Medio",D:"Difícil",E:"Experto"};let gen=null,won=[],seen=[],job=0;
+const name=i=>i===GN?gen.code+" · "+kinds[gen.code[0]]:i<25?`Nivel ${i+1}`:`Reto extra ${"ABC"[i-25]}`;
+const cellsOf=m=>m.flatMap((r,y)=>[...r].flatMap((c,x)=>c==='.'?[]:[x+','+y]));
+const cells=maps.map(cellsOf);
+const startOf=m=>{const y=m.findIndex(r=>r.includes('S'));return m[y].indexOf('S')+','+y};
+const first=maps.map(startOf);
+const $=i=>document.getElementById(i),KEY='una-linea-v1';
+let lv=0,paths=first.map(s=>[s]),msg='',drag=false;
+const xy=c=>c.split(',').map(Number);
+const near=(a,b)=>{const[p,q]=xy(a),[r,s]=xy(b);return Math.abs(p-r)+Math.abs(q-s)===1};
+const valid=(p,i)=>Array.isArray(p)&&p[0]===first[i]&&new Set(p).size===p.length&&p.every((c,k)=>cells[i].includes(c)&&(!k||near(p[k-1],c)));
+function put(code,map){gen={code,map};maps[GN]=map;cells[GN]=cellsOf(map);first[GN]=startOf(map);paths[GN]=[first[GN]]}
+const state=()=>({lv,paths:paths.slice(0,T),gen,gp:paths[GN],won,seen});
+function load(d){
+ if(!d||!Array.isArray(d.paths))return;
+ if(Array.isArray(d.won))won=d.won;if(Array.isArray(d.seen))seen=d.seen;
+ if(d.gen&&/^[FMDE]-\d{6}$/.test(d.gen.code)&&Array.isArray(d.gen.map)&&d.gen.map.length<9&&d.gen.map.every(x=>/^[SO.]{1,9}$/.test(x))&&d.gen.map.join('').split('S').length===2){put(d.gen.code,d.gen.map);if(valid(d.gp,GN))paths[GN]=d.gp}
+ const o=d.paths.length===3?25:0; // avance guardado cuando solo había tres retos
+ d.paths.forEach((p,i)=>{if(i+o<T&&valid(p,i+o))paths[i+o]=p});
+ if(!o&&Number.isInteger(d.lv)&&d.lv>=0&&(d.lv<T||d.lv===GN&&gen))lv=d.lv;
+}
+const done=i=>paths[i].length===cells[i].length;
+$('lv').innerHTML=groups.map(([g,a,b])=>`<h3>${g}</h3><div class="row">`+maps.slice(a,b).map((_,k)=>`<button id="n${a+k}">${a<25?a+k+1:'ABC'[k]}</button>`).join('')+'</div>').join('');
+function draw(){
+ const m=maps[lv],p=paths[lv],pos=c=>xy(c).map(v=>v*70+35);
+ $('bd').setAttribute('viewBox',`0 0 ${m[0].length*70} ${m.length*70}`);
+ $('bd').innerHTML=`<polyline points="${p.map(c=>pos(c).join()).join(' ')}" fill="none" stroke="var(--line)" stroke-width="12" stroke-linejoin="round"/>`+cells[lv].map(c=>{
+  const[x,y]=pos(c),i=p.indexOf(c),[a,b]=xy(c);
+  return `<g data-c="${c}" role="button" aria-label="Fila ${b+1}, columna ${a+1}${i<0?'':', paso '+(i+1)}" class="${i<0?'':'on'} ${i===p.length-1?'last':''}"><circle cx="${x}" cy="${y}" r="23"/>${i<0?'':`<text x="${x}" y="${y+6}">${i+1}</text>`}</g>`}).join('');
+ const n=cells[lv].length,win=p.length===n,stuck=!win&&!cells[lv].some(c=>!p.includes(c)&&near(c,p[p.length-1]));
+ $('st').textContent=msg||(win?'¡Resuelto! Pasaste por los '+n+' círculos.':stuck?`¡Mula! Te quedaste sin salida: llevas ${p.length} de ${n}. Regresa y prueba otro camino.`:`${p.length} de ${n} círculos`);
+ $('st').className=msg?'bad':'';
+ $('nm').textContent=name(lv)+(lv<25?' · '+groups.find(g=>lv<g[2])[0]:'');
+ if(win&&lv===GN&&!won.includes(gen.code))won.push(gen.code);
+ $('gt').textContent=`Niveles generados resueltos: ${won.length}`;
+ $('cp').hidden=lv!==GN;
+ $('sg').hidden=!win||lv===T-1;$('sg').textContent=lv===GN?'Generar otro':'Siguiente nivel';
+ maps.slice(0,T).forEach((_,i)=>{const b=$('n'+i);b.setAttribute('aria-pressed',i===lv);b.className=done(i)?'ok':'';b.setAttribute('aria-label',name(i)+(done(i)?', resuelto':''))});
+ $('tot').textContent=`Niveles: ${maps.filter((_,i)=>i<25&&done(i)).length} de 25 resueltos`;
+ try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}
+}
+let mt;
+function mula(){const m=$('mu');clearTimeout(mt);m.hidden=true;void m.offsetWidth;m.hidden=false;mt=setTimeout(()=>m.hidden=true,1100)}
+const stuckNow=()=>{const p=paths[lv];return !done(lv)&&!cells[lv].some(c=>!p.includes(c)&&near(c,p[p.length-1]))};
+function go(c,quiet){
+ const p=paths[lv],i=p.indexOf(c);
+ if(i>=0){if(quiet&&i!==p.length-2)return;paths[lv]=p.slice(0,i+1);msg=''}
+ else if(near(c,p[p.length-1])){p.push(c);msg='';if(stuckNow())mula()}
+ else{if(quiet)return;mula();msg='¡Mula! Ese no se puede: solo al círculo de al lado, arriba o abajo.'}
+ draw();
+}
+const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-c]')?.dataset.c;
+$('bd').addEventListener('pointerdown',e=>{const c=at(e);if(c){e.preventDefault();drag=true;if(c!==paths[lv][paths[lv].length-1])go(c)}});
+addEventListener('pointermove',e=>{if(!drag)return;const c=at(e),p=paths[lv];if(c&&c!==p[p.length-1])go(c,true)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>drag=false);
+const undo=()=>{if(paths[lv].length>1)paths[lv].pop();msg='';draw()};
+addEventListener('keydown',e=>{
+ if(e.target.closest?.('input'))return;
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(d){e.preventDefault();const p=paths[lv],[x,y]=xy(p[p.length-1]),c=(x+d[0])+','+(y+d[1]);if(p.includes(c)&&c!==p[p.length-2]||!cells[lv].includes(c)){mula();msg='¡Mula! Por ahí no se puede.';draw()}else go(c,true)}
+ else if(e.key==='Backspace'){e.preventDefault();undo()}
+});
+$('un').onclick=undo;
+$('re').onclick=()=>{paths[lv]=[first[lv]];msg='';draw()};
+// Generación en segundo plano, para que la página no se trabe
+let worker=null,local=null;const waits=new Map;let req=0;
+try{
+ worker=new Worker(URL.createObjectURL(new Blob([`${makeGen};const g=makeGen();onmessage=e=>postMessage([e.data[0],g(e.data[1],e.data[2])])`],{type:'text/javascript'})));
+ worker.onmessage=e=>{waits.get(e.data[0])?.[0](e.data[1]);waits.delete(e.data[0])};
+ worker.onerror=()=>{worker=null;for(const[f,t,n]of waits.values())f(here(t,n));waits.clear()};
+}catch{worker=null}
+const here=(t,n)=>(local??=makeGen())(t,n);
+const build=(t,n)=>new Promise(f=>{if(worker){waits.set(++req,[f,t,n]);worker.postMessage([req,t,n])}else setTimeout(()=>f(here(t,n)),30)});
+const busy=b=>{document.body.classList.toggle('busy',b);if(b){$('st').textContent='Generando un nivel con una sola solución…';$('st').className=''}};
+// Firma del tablero: la misma aunque esté girado o en espejo, para no repetir niveles
+function sign(m){const out=[];let g=m.map(r=>[...r]);for(let k=0;k<8;k++){out.push(g.map(r=>r.join('')).join('/'));g=k===3?g.map(r=>[...r].reverse()):g[0].map((_,x)=>g.map(r=>r[x]).reverse())}return out.sort()[0]}
+function show(code,map){const q=sign(map);if(!seen.includes(q)){seen.push(q);if(seen.length>800)seen.shift()}put(code,map);lv=GN;msg='';busy(false);draw()}
+async function fresh(t){
+ const me=++job;busy(true);
+ for(let k=0;;k++){
+  const n=1+Math.floor(Math.random()*999999),map=await build(t,n);
+  if(me!==job)return;
+  if(k<30&&seen.includes(sign(map)))continue;
+  return show(t+'-'+String(n).padStart(6,'0'),map);
+ }
+}
+for(const t in kinds)$('g'+t).onclick=()=>fresh(t);
+const note=(t,bad)=>{$('cm').textContent=t;$('cm').className=bad?'bad':''};
+$('cod').oninput=()=>note('');
+$('cf').onsubmit=async e=>{
+ e.preventDefault();const m=$('cod').value.trim().toUpperCase().match(/^([FMDE])\s*-?\s*(\d{1,6})$/);
+ if(!m)return note('Escribe una letra (F, M, D o E) y hasta seis números, como D-048213.',true);
+ const me=++job;busy(true);const map=await build(m[1],+m[2]);
+ if(me===job){show(m[1]+'-'+m[2].padStart(6,'0'),map);note('');scrollTo({top:0})}
+};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(gen.code);note('Código copiado: '+gen.code)}catch{note('Copia este código: '+gen.code)}};
+const open=i=>{job++;busy(false);const n=gen?T+1:T;lv=(i+n)%n;msg='';draw()};
+maps.slice(0,T).forEach((_,i)=>$('n'+i).onclick=()=>{open(i);scrollTo({top:0})});
+$('pv').onclick=()=>open(lv-1);$('nx').onclick=()=>open(lv+1);$('sg').onclick=()=>lv===GN?fresh(gen.code[0]):open(lv+1);
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const h=window.claude?.hot,start=d=>{load(d);draw()};
+h?.snapshot?.(state);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>
