@@ -14,7 +14,6 @@ Acertijo para el navegador: pasa por todos los círculos con una sola línea, si
 2. Pasa por **todos** los círculos, una sola vez por cada uno.
 3. Muévete solo al círculo de al lado, arriba o abajo. No se vale en diagonal.
 4. No cruces la línea ni saltes espacios vacíos.
-5. Solo puedes retroceder **dos círculos**. Si ya no hay forma de terminar desde ahí, el juego te pide **Reiniciar**.
 
 Si te confundes, el juego te lo dice:
 
@@ -22,14 +21,14 @@ Si te confundes, el juego te lo dice:
   <img src="capturas/mula.png" width="420" alt="Una mula enojada y la palabra ¡MULA! en grande sobre el tablero después de un movimiento inválido">
 </p>
 
-**¡MULA!** sale al intentar un movimiento inválido, al quedarse sin salida y cuando el camino ya no tiene solución con los dos pasos que puedes retroceder. No sale apenas tomas un camino equivocado, porque eso delataría la respuesta.
+**¡MULA!** sale al intentar un movimiento inválido, al quedarse sin salida. No sale apenas tomas un camino equivocado, porque eso delataría la respuesta.
 
 ## Cómo se juega
 
 | Acción | Cómo |
 |---|---|
 | Avanzar | Clic en el círculo vecino, arrastrar el mouse o el dedo, o las flechas del teclado |
-| Regresar (máximo dos círculos) | Clic en un círculo por el que ya pasaste, botón **Deshacer** o tecla Retroceso |
+| Regresar | Clic en un círculo por el que ya pasaste, botón **Deshacer** o tecla Retroceso |
 | Empezar de nuevo | Botón **Reiniciar** |
 | Cambiar de nivel | Botones **‹** y **›**, o la lista de niveles |
 | Cambiar idioma o dificultad | Botón **Menú** |
@@ -107,6 +106,7 @@ Creado por [vdeleong-tech](https://github.com/vdeleong-tech). El pie de página 
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 2.3.0 | 21 de diciembre de 2026 | Vuelve el regreso libre: ya no hay límite de dos círculos |
 | 2.2.0 | 21 de diciembre de 2026 | Solo se puede retroceder dos círculos, aviso cuando ya no hay solución y cambio automático de nivel |
 | 2.1.0 | 21 de diciembre de 2026 | Niveles más difíciles: tableros más grandes y una medida de dificultad más exigente. El avance guardado se reinicia |
 | 2.0.0 | 18 de diciembre de 2026 | Menú de idioma y dificultad, tres idiomas, pie de página y diseño nuevo |
