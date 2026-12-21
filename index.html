@@ -72,14 +72,14 @@ hr{width:100%;border:0;border-top:2px solid var(--deco);margin:4px 0}
 footer{background:light-dark(#07432a,#03150e);padding-block:22px}
 footer>div{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:15px}footer p:first-child{flex:1 1 280px}footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}footer a{padding-block:4px}
 </style>
-<footer><div><p><span data-t="by">Creado por</span> <a href="https://github.com/vdeleong-tech">vdeleong-tech</a> · © 2026<br><span data-t="ver">Versión</span> 2.0.0 · <time id="dt" datetime="2026-12-18">18 de diciembre de 2026</time><br><span data-t="audit">Cada nivel tiene una única solución, comprobada por computadora.</span></p>
+<footer><div><p><span data-t="by">Creado por</span> <a href="https://github.com/vdeleong-tech">vdeleong-tech</a> · © 2026<br><span data-t="ver">Versión</span> 2.1.0 · <time id="dt" datetime="2026-12-21">21 de diciembre de 2026</time><br><span data-t="audit">Cada nivel tiene una única solución, comprobada por computadora.</span></p>
 <nav><a href="https://github.com/vdeleong-tech/Una-sola-linea" data-t="src">Código fuente</a><a href="https://github.com/vdeleong-tech/Una-sola-linea/commits/main" data-t="log">Historial de cambios</a><a href="https://github.com/vdeleong-tech/Una-sola-linea/issues" data-t="bug">Reportar un problema</a></nav></div></footer>
 <script>
 {
 // Generador: se ejecuta en un Worker. Devuelve solo el tablero, nunca el recorrido.
 function makeGen(){
  // [ancho, alto, círculos mínimos, círculos máximos, candidatos a comparar]
- const K={F:[4,4,10,13,2],M:[5,5,15,19,6],D:[6,5,20,24,8],E:[7,6,27,32,8]};
+ const K={F:[5,5,15,18,40],M:[6,6,21,25,60],D:[7,6,27,31,60],E:[8,7,36,40,40]};
  return (type,seed)=>{
   let s=(seed*2654435761^type.charCodeAt(0)*40503)>>>0;
   const rnd=n=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)%n}; // mulberry32
@@ -87,10 +87,11 @@ function makeGen(){
   for(let i=0;i<size;i++){const x=i%W,a=[];if(x)a.push(i-1);if(x<W-1)a.push(i+1);if(i>=W)a.push(i-W);if(i<size-W)a.push(i+W);nb.push(a)}
   const free=new Uint8Array(size),mark=new Int32Array(size),stack=new Int32Array(size);
   let stamp=0,sols=0,nodes=0;
-  // Cuenta caminos hamiltonianos desde c hasta encontrar 2. Descarta ramas imposibles:
+  // Cuenta caminos hamiltonianos desde c hasta encontrar 2. Los pasos que da
+  // esta búsqueda miden la dificultad: son las decisiones que la lógica básica no resuelve. Descarta ramas imposibles:
   // círculos aislados del resto, o más de un círculo obligado a ser el final.
   function count(c,left){
-   if(sols>1||nodes>60000)return;
+   if(sols>1||nodes>400000)return;
    nodes++;
    if(!left){sols++;return}
    let top=0,seen=0,ends=0;stamp++;
@@ -103,16 +104,14 @@ function makeGen(){
    if(seen!==left||ends>1)return;
    for(const q of nb[c])if(free[q]){free[q]=0;count(q,left-1);free[q]=1}
   }
-  // Dificultad: cuántos pasos da quien prueba todo sin pensar.
-  function effort(c){if(nodes>400000)return;nodes++;for(const q of nb[c])if(free[q]){free[q]=0;effort(q);free[q]=1}}
   const N=lo+rnd(hi-lo+1);let best=null,score=-1,got=0;
   while(got<want){
    free.fill(0);const p=[rnd(size)];free[p[0]]=1;
    while(p.length<N){const o=nb[p[p.length-1]].filter(q=>!free[q]);if(!o.length)break;const q=o[rnd(o.length)];free[q]=1;p.push(q)}
    if(p.length<N)continue;
    free[p[0]]=0;sols=nodes=0;count(p[0],N-1);
-   if(sols!==1||nodes>60000)continue;
-   got++;nodes=0;effort(p[0]);
+   if(sols!==1||nodes>400000)continue;
+   got++;
    if(nodes>score){score=nodes;best=p}
   }
   const xs=best.map(i=>i%W),ys=best.map(i=>i/W|0),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0+1,h=Math.max(...ys)-y0+1;
@@ -121,36 +120,37 @@ function makeGen(){
   return g.map(r=>r.join(''));
  };
 }
-
 // O = círculo, S = inicio, . = vacío
 const maps=[
-["OOOO","OO..","SO.."],
-["OOOO","SOOO","...O"],
-["SO.O","OOOO","OOO."],
-[".OOO","OOOO","..OO","..SO"],
-[".OO.","OOOO",".OOO",".SOO"],
-["SOO.","OOOO","OOO.","OOO."],
-["OOO..","OOO..","OOOOO","SOO.."],
-["..O..",".OOOO","SOOOO","OOOOO"],
-[".OOOO","OOOOO",".OOOO",".SOO."],
-["OOOO.","OOOO.","SOOOO","OOOO."],
-["OOOO.","OOOOO","OOOO.",".OOO.","..SO."],
-["..OOO","SOOOO","OOOOO","OOOOO",".O..."],
-["OOOO.","SOOOO","OOOOO","OOOOO","O...."],
-["OOOO.","OOOO.","OOOO.","SOOOO","OOOO."],
-[".OOOOS","OOOOOO","OOOOO.","OOOOO.","....O."],
-[".OOOO.",".OOOO.",".OOOO.","OOOOOO",".OOOOS"],
-[".....O",".OOOOO","OOOOOO","OOOOOS","OOOOOO"],
-[".OOOOO",".OOOOO","OOOOOO",".OOOOS","..OOOO"],
-[".OOOOO","OOOOOO","OOOOOO",".OOOO.",".SOOO.","...O.."],
-["..O...",".OOOO.","OOOOOO","OOOOOO","OOOOO.","OSOOO."],
-[".O....",".OOOO.","OOOOOO","OOOOOS","OOOOOO",".OOOOO"],
-[".O.OOO","OOOOOO","OOOOOO","OOOOOO","OOOOO.",".OOS.."],
-["OOOO...","OOOOO..","OSOOOO.","OOOOOOO","OOOOO.O",".OOOO.."],
-[".OOOOOO","OOOOOOO","SOOOOOO","OOOOOO.","OOO....","OOOOO.."],
-["OOO.OOO","OOOOOOO",".OOSOOO",".OOOOOO",".OOOOOO","..O.OOO"],
-// retos extra: los tres primeros que se publicaron
-["OOOO.","SOOOO","OOO.O","OOO.."],["..OOO","OOOO.","OOOOO","OOOSO",".OOOO"],["OOOOOO","OOOOOO",".O.SO.",".O..OO",".OOOOO","OOOOOO"]];
+[".OOS","OOOO",".OOO",".OOO"],
+[".SOOO","OOOOO","OOOO.",".O..."],
+["SOOOO","OOOOO","OOOO.",".O..."],
+["SOO..","OOOOO","OOOOO","..OO.","...O."],
+[".OOO.",".OOO.","SOOOO","OOOO.","OO..."],
+["..OOS","O.OOO","OOOOO","OOOO.","..OO."],
+[".OOOO",".OOOO","OOOOS",".OOOO","...OO"],
+[".OO...",".OOOO.","SOOOOO",".OOOO.",".OOOO."],
+["OOOSOO","OOOOOO",".OOOO.",".OOOO.","...O.."],
+[".O....","OOOOO.","O.OOO.","OOOSOO","OOOOOO"],
+["...O..","OOOOO.","OOOOO.","OOOOOO","OOOSOO"],
+["..O..","OOOO.","OOOOO","OOO.O","OSOOO","OOOOO"],
+["OOSOOO","OOOOOO",".OOOOO",".OOOOO","..O.OO"],
+[".OOOOS",".OOOOO","OOOOOO",".OO.OO","..OOOO","....OO"],
+[".OOOOOO",".OOOOOO",".OOOO..","OOOOS..",".OOOO..","...OO.."],
+["OOOOO.","OSOOO.","OOOOOO","OO.OOO","OOOOOO","....O."],
+["....O..",".OOOOO.",".OOSOO.","OOOOOOO","OOOOOOO","OOOOO.."],
+["OOOOOO","OSOOOO","OOOO.O","OOOOOO","OOOOO.",".O...."],
+["...OOO.","OOOOOO.","OOOOOO.","OOOOSO.",".OOOOOO",".OOOOO."],
+["..OOO...","OOOOOO..","OOOOO...","OOO.O...","OSOOOOOO","OOOOOOOO"],
+[".OO.....",".OOOO...",".OOSOOO.",".OOOO...","OOOOOOOO","OOOOOOOO","OOOOOO.."],
+["..OOOOOO","..OOOSOO","OOO.OOOO","O.OOOOOO","..OOOOOO","...OOOO."],
+["O..OOOO.","O..OOOS.","OOOOOOOO",".OOOOOOO","..OOOOOO","..OO..OO","...OOOOO"],
+[".OOOOOO.",".OOS..O.","OOOOOOO.","OOOOOOO.","OOOOOOO.",".O.OO.OO",".O.OOOOO"],
+["OOOOOOO.","OO.OOOO.","OOOOOOOO","OOOOOOOO","OOSOOOOO","OO....OO",".....OOO"],
+// retos extra
+["...O..","..OOOO",".OOOOO",".OOOOO","OOOOOO","OOSOOO"],
+["OOOOOO.","O.OOOO.","OOOOSO.","OOOOOO.","OOOOOOO","...OOO."],
+["...OOOOO","..OO...O","OOOO.S.O",".OOO.O.O",".OOOOOOO","OOOOOOOO","OOOOOO..","OOOOOO.."]];
 const L={
 es:{title:'Una sola línea',menu:'Menú',lang:'Idioma',diff:'Dificultad',F:'Fácil',M:'Medio',D:'Difícil',E:'Experto',rules:'Pasa por todos los círculos una sola vez, empezando en el 1. No se vale ir en diagonal, cruzar la línea ni saltar espacios vacíos.',undo:'Deshacer',reset:'Reiniciar',gen:'Generar un nivel nuevo',codeT:'Jugar con un código',codeP:'Cada nivel generado tiene un código. Quien escriba el mismo código recibe el mismo nivel.',open:'Abrir',copy:'Copiar código',howT:'Controles',how:'Haz clic en el círculo vecino, arrastra el mouse o usa las flechas del teclado. Para regresar, haz clic en un círculo por el que ya pasaste.',by:'Creado por',ver:'Versión',audit:'Cada nivel tiene una única solución, comprobada por computadora.',src:'Código fuente',log:'Historial de cambios',bug:'Reportar un problema',
 level:n=>'Nivel '+n,extra:c=>'Reto extra '+c,next:'Siguiente nivel',prevL:'Nivel anterior',board:'Tablero',codeL:'Código del nivel',count:(a,n)=>`${a} de ${n} círculos`,win:n=>`¡Resuelto! Pasaste por los ${n} círculos.`,stuck:(a,n)=>`¡Mula! Te quedaste sin salida: llevas ${a} de ${n}. Regresa y prueba otro camino.`,bad:'¡Mula! Ese no se puede: solo al círculo de al lado, arriba o abajo.',wall:'¡Mula! Por ahí no se puede.',busy:'Generando un nivel con una sola solución…',tot:(a,n,g)=>`${a} de ${n} resueltos. Niveles generados resueltos: ${g}.`,cell:(r,c,k)=>`Fila ${r}, columna ${c}${k?', paso '+k:''}`,ok:', resuelto',badCode:'Escribe una letra (F, M, D o E) y hasta seis números, como D-048213.',copied:c=>'Código copiado: '+c,copyThis:c=>'Copia este código: '+c},
@@ -177,16 +177,16 @@ const done=i=>paths[i].length===cells[i].length;
 const last=()=>paths[lv][paths[lv].length-1];
 const stuck=()=>!done(lv)&&!cells[lv].some(c=>!paths[lv].includes(c)&&near(c,last()));
 function put(code,map){gen={code,map};maps[GN]=map;cells[GN]=cellsOf(map);first[GN]=startOf(map);paths[GN]=[first[GN]]}
-const state=()=>({lv,lang,paths:paths.slice(0,T),gen,gp:paths[GN],won,seen});
+const state=()=>({v:3,lv,lang,paths:paths.slice(0,T),gen,gp:paths[GN],won,seen});
 function load(d){
  if(!d||!Array.isArray(d.paths))return;
  if(L[d.lang])lang=d.lang;
  if(Array.isArray(d.won))won=d.won;if(Array.isArray(d.seen))seen=d.seen;
  const g=d.gen;
  if(g&&/^[FMDE]-\d{6}$/.test(g.code)&&Array.isArray(g.map)&&g.map.length<9&&g.map.every(x=>/^[SO.]{1,9}$/.test(x))&&g.map.join('').split('S').length===2){put(g.code,g.map);if(valid(d.gp,GN))paths[GN]=d.gp}
- const o=d.paths.length===3?25:0; // avance guardado cuando solo había tres retos
- d.paths.forEach((p,i)=>{if(i+o<T&&valid(p,i+o))paths[i+o]=p});
- if(!o&&Number.isInteger(d.lv)&&d.lv>=0&&(d.lv<T||d.lv===GN&&gen))lv=d.lv;
+ if(d.v!==3)return; // los niveles cambiaron en la versión 2.1.0: el avance anterior no aplica
+ d.paths.forEach((p,i)=>{if(i<T&&valid(p,i))paths[i]=p});
+ if(Number.isInteger(d.lv)&&d.lv>=0&&(d.lv<T||d.lv===GN&&gen))lv=d.lv;
 }
 // La mula: tranquila, enojada o contenta
 const mule=m=>`<svg viewBox="0 0 200 ${m==='bad'?196:155}"><g stroke="#3a2a20" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -203,14 +203,14 @@ function draw(){
  const m=maps[lv],p=paths[lv],k=kind(lv),n=cells[lv].length,win=p.length===n,pos=c=>xy(c).map(v=>v*70+35);
  document.documentElement.lang=lang;document.title=t('title');
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('dt').textContent=new Date(2026,11,18).toLocaleDateString({es:'es-GT',en:'en-US',pt:'pt-BR'}[lang],{dateStyle:'long'});
+ $('dt').textContent=new Date(2026,11,21).toLocaleDateString({es:'es-GT',en:'en-US',pt:'pt-BR'}[lang],{dateStyle:'long'});
  for(const l in L)$('l'+l).setAttribute('aria-pressed',l===lang);
  for(const q in lists)$('g'+q).setAttribute('aria-pressed',q===k);
  $('pv').ariaLabel=t('prevL');$('nx').ariaLabel=t('next');$('bd').setAttribute('aria-label',t('board'));$('cod').ariaLabel=t('codeL');
  $('bd').setAttribute('viewBox',`0 0 ${m[0].length*70} ${m.length*70}`);
  $('bd').innerHTML=`<polyline points="${p.map(c=>pos(c).join()).join(' ')}" fill="none" stroke="var(--line)" stroke-width="14" stroke-linejoin="round"/>`+cells[lv].map(c=>{
   const[x,y]=pos(c),i=p.indexOf(c),[a,b]=xy(c);
-  return `<g data-c="${c}" role="button" aria-label="${t('cell')(b+1,a+1,i+1)}" class="${i<0?'':'on'} ${i===p.length-1?'last':''}"><circle cx="${x}" cy="${y}" r="23"/>${i<0?'':`<text x="${x}" y="${y+6.5}">${i+1}</text>`}</g>`}).join('');
+  return `<g data-c="${c}" role="button" aria-label="${t('cell')(b+1,a+1,i+1)}" class="${i<0?'':'on'} ${i===p.length-1?'last':''}"><rect x="${x-35}" y="${y-35}" width="70" height="70" fill="transparent"/><circle cx="${x}" cy="${y}" r="23"/>${i<0?'':`<text x="${x}" y="${y+6.5}">${i+1}</text>`}</g>`}).join('');
  if(win&&lv===GN&&!won.includes(gen.code))won.push(gen.code);
  const trapped=stuck();
  $('st').textContent=working?t('busy'):msg?t(msg):win?t('win')(n):t(trapped?'stuck':'count')(p.length,n);

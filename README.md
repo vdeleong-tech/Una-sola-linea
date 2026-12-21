@@ -52,10 +52,10 @@ El botón **Menú** cambia el idioma y la dificultad. El juego empieza en el idi
 
 | Grupo | Niveles | Círculos |
 |---|---|---|
-| Fácil | 1 al 6 | 8 a 13 |
-| Medio | 7 al 12 y reto extra A | 14 a 19 |
-| Difícil | 13 al 19 y reto extra B | 20 a 26 |
-| Experto | 20 al 25 y reto extra C | 27 a 35 |
+| Fácil | 1 al 6 | 13 a 18 |
+| Medio | 7 al 12 y reto extra A | 19 a 27 |
+| Difícil | 13 al 19 y reto extra B | 25 a 33 |
+| Experto | 20 al 25 y reto extra C | 34 a 46 |
 
 Todos están abiertos desde el principio. El avance se guarda en el navegador de cada persona.
 
@@ -67,10 +67,10 @@ Cada nivel generado tiene un código, como `D-048213`. Quien escriba el mismo c�
 
 | Letra | Dificultad | Círculos |
 |---|---|---|
-| `F` | Fácil | 10 a 13 |
-| `M` | Medio | 15 a 19 |
-| `D` | Difícil | 20 a 24 |
-| `E` | Experto | 27 a 32 |
+| `F` | Fácil | 15 a 18 |
+| `M` | Medio | 21 a 25 |
+| `D` | Difícil | 27 a 31 |
+| `E` | Experto | 36 a 40 |
 
 ### Cómo asegura una sola solución
 
@@ -78,7 +78,7 @@ El tablero se trata como un grafo: cada círculo es un nodo y se conecta con sus
 
 1. **Construcción.** Se traza un recorrido al azar que nunca repite círculo. Así existe al menos una solución.
 2. **Verificación.** Una búsqueda con retroceso cuenta los caminos posibles y se detiene si encuentra un segundo. Para ir más rápido, descarta las ramas con círculos aislados o con más de un círculo obligado a ser el final.
-3. **Selección.** Solo se aceptan tableros con exactamente un camino. Entre varios, se elige el que más pasos exige a quien prueba todo sin pensar.
+3. **Selección.** Solo se aceptan tableros con exactamente un camino. Entre varios candidatos se elige el más difícil: el que deja más decisiones abiertas después de aplicar la lógica básica (no aislar círculos y no dejar más de un final posible). Así gana el nivel que obliga a pensar, no solo el más grande.
 
 El azar sale de un generador con semilla (mulberry32). La semilla es el número del código, y por eso el mismo código produce siempre el mismo nivel.
 
@@ -107,6 +107,7 @@ Creado por [vdeleong-tech](https://github.com/vdeleong-tech). El pie de página 
 
 | Versión | Fecha | Cambios |
 |---|---|---|
+| 2.1.0 | 21 de diciembre de 2026 | Niveles más difíciles: tableros más grandes y una medida de dificultad más exigente. El avance guardado se reinicia |
 | 2.0.0 | 18 de diciembre de 2026 | Menú de idioma y dificultad, tres idiomas, pie de página y diseño nuevo |
 | 1.0.0 | 18 de diciembre de 2026 | Primera versión: 25 niveles, retos extra y generador |
 
